@@ -1,0 +1,29 @@
+name: Build Flask
+on: 
+     [push]
+
+jobs:
+    build:
+       runs-on: Ubuntu-latest
+       
+       steps:
+        - name: Checkout source code
+          uses: actions/checkout@v7
+
+        - name: Setup python
+          uses: actions/setup-python@v7
+          with:
+            python-version: '3.12'
+
+        - name: Install dependencies   
+          run: pip install -r requirements.txt  
+
+    test:
+        runs-on: Ubuntu-latest
+        needs: build
+        
+        steps:
+        - name: Run python test
+          run: python -m pytest -v test_app.py
+
+ 
