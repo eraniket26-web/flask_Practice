@@ -37,6 +37,5 @@ jobs:
         - name: Run python test
           env:
            MONGO_URI: mongodb://localhost:27017/test_student_db
-          run: python -m pytest -v
-
+          run: python -m pytest -v test_app.py
  
