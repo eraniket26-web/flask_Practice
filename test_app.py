@@ -1,5 +1,7 @@
 import os 
-os.environ["MONGO_URI"] = "mongodb://localhost:27017/test_student_db"
+os.environ["MONGO_URI"] = (
+    "mongodb://localhost:27017/test_student_db"
+)
 import pytest
 from app import app, mongo
 from bson.objectid import ObjectId
