@@ -44,3 +44,14 @@ jobs:
       - name: Run pytest
         run: |
           python -m pytest -v test_app.py
+
+#   build-and-push:
+#     name: Build and Push to ECR
+#     needs: test
+#     runs-on: ubuntu-latest
+
+#     steps:
+#       - name: Checkout code
+#         uses: actions/checkout@v4
+
+      
