@@ -71,3 +71,71 @@ jobs:
           docker push $REGISTRY/$REPOSITORY:$IMAGE_TAG    
 
       
+  notify:
+    name: Email Notification
+    runs-on: ubuntu-latest
+
+    needs:
+      - test
+      - build-and-push
+
+    # Run this job even if an earlier job fails
+    if: always()
+
+    steps:
+
+      # Send email when both jobs succeed
+      - name: Send success email
+        if: needs.test.result == 'success' && needs.build-and-push.result == 'success'
+        uses: dawidd6/action-send-mail@v4
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "SUCCESS: Docker Image Pushed to ECR"
+          to: ${{ secrets.MAIL_TO }}
+          from: ${{ secrets.MAIL_USERNAME }}
+          body: |
+            Your GitHub Actions pipeline completed successfully.
+
+            Repository: ${{ github.repository }}
+
+            Docker Image:
+            525666468717.dkr.ecr.ap-south-1.amazonaws.com/flaskapp-repo:latest
+
+            Test Job: ${{ needs.test.result }}
+            Build and Push Job: ${{ needs.build-and-push.result }}
+
+            Commit: ${{ github.sha }}
+
+            The Docker image was successfully pushed to AWS ECR.
+
+            Workflow details:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      # Send email when either job fails or is skipped
+      - name: Send failure email
+        if: needs.test.result != 'success' || needs.build-and-push.result != 'success'
+        uses: dawidd6/action-send-mail@v4
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "FAILED: Flask ECR Pipeline"
+          to: ${{ secrets.MAIL_TO }}
+          from: ${{ secrets.MAIL_USERNAME }}
+          body: |
+            Your GitHub Actions pipeline failed or did not complete successfully.
+
+            Repository: ${{ github.repository }}
+
+            Test Job: ${{ needs.test.result }}
+            Build and Push Job: ${{ needs.build-and-push.result }}
+
+            Please check the workflow logs:
+
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
