@@ -24,6 +24,6 @@ jobs:
         
         steps:
         - name: Run python test
-          run: python -m test_app.py
+          run: python -m test_app
 
  
